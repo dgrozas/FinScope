@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FinScope — Cloud Cost Intelligence</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/static/css/main.css">
+</head>
+<body>
+
+<!-- ═══════════════════════════════════════════════════════════ LOGIN PAGE -->
+<div id="login-page" class="auth-page" style="display:none">
+  <div class="auth-card">
+    <div class="auth-logo">
+      <h1>FinScope</h1>
+      <p>Multi-Cloud Cost Intelligence</p>
+    </div>
+    <form id="login-form">
+      <div class="form-group">
+        <label class="form-label">Email</label>
+        <input type="email" id="login-email" class="form-input" placeholder="admin@demo.finscope.io" value="admin@demo.finscope.io" required>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Password</label>
+        <input type="password" id="login-password" class="form-input" placeholder="••••••••" value="Demo1234!" required>
+      </div>
+      <div id="login-error" class="form-error" style="display:none"></div>
+      <button type="submit" class="btn btn-primary" style="width:100%;justify-content:center;padding:11px">
+        Sign in
+      </button>
+    </form>
+    <p class="form-hint">Demo: admin@demo.finscope.io / Demo1234!</p>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════ MAIN APP -->
+<div id="app" class="app-layout" style="display:none">
+
+  <!-- Header -->
+  <header class="app-header">
+    <a class="header-logo" href="#dashboard">
+      <svg viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <rect width="32" height="32" rx="8" fill="#6366F1"/>
+        <path d="M8 20L13 14L17 18L22 11" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+        <circle cx="24" cy="10" r="2" fill="#10B981"/>
+      </svg>
+      FinScope
+    </a>
+    <span id="org-name" style="color:var(--text-muted);font-size:13px"></span>
+
+    <div class="header-actions">
+      <!-- Alert bell -->
+      <div class="alert-bell" onclick="navigate('alerts')" title="Alerts">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/>
+          <path d="M13.73 21a2 2 0 0 1-3.46 0"/>
+        </svg>
+        <span id="alert-badge" class="alert-badge" style="display:none">0</span>
+      </div>
+
+      <!-- Download PDF -->
+      <button id="btn-download-pdf" class="btn btn-secondary btn-sm" title="Download monthly report">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/>
+        </svg>
+        PDF Report
+      </button>
+
+      <!-- User chip -->
+      <div class="user-chip">
+        <div class="user-avatar"><span id="user-avatar-text">U</span></div>
+        <span id="user-name" style="font-size:13px;font-weight:500"></span>
+      </div>
+      <button id="logout-btn" class="btn btn-secondary btn-sm btn-icon" title="Logout">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/>
+        </svg>
+      </button>
+    </div>
+  </header>
+
+  <!-- Sidebar -->
+  <aside class="sidebar">
+    <span class="sidebar-section-label">Overview</span>
+    <div class="nav-item active" data-page="dashboard">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/>
+        <rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/>
+      </svg>
+      Dashboard
+    </div>
+
+    <span class="sidebar-section-label">Analytics</span>
+    <div class="nav-item" data-page="costs">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/>
+      </svg>
+      Cost Explorer
+    </div>
+    <div class="nav-item" data-page="forecast">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/>
+      </svg>
+      Forecast
+    </div>
+    <div class="nav-item" data-page="recommendations">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/>
+        <line x1="12" y1="17" x2="12.01" y2="17"/>
+      </svg>
+      Recommendations
+    </div>
+    <div class="nav-item" data-page="tagging">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/>
+        <line x1="7" y1="7" x2="7.01" y2="7"/>
+      </svg>
+      Tag Compliance
+    </div>
+
+    <span class="sidebar-section-label">Management</span>
+    <div class="nav-item" data-page="budgets">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/>
+      </svg>
+      Budgets
+    </div>
+    <div class="nav-item" data-page="alerts">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/>
+        <line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/>
+      </svg>
+      Alerts
+    </div>
+  </aside>
+
+  <!-- Main Content -->
+  <main class="main-content">
+
+    <!-- ══ DASHBOARD PAGE ══════════════════════════════════════════════════════ -->
+    <div id="page-dashboard" class="page">
+      <div class="page-header">
+        <div>
+          <div class="page-title">Dashboard</div>
+          <div class="page-subtitle">Cloud spend overview · Current month</div>
+        </div>
+        <div style="display:flex;gap:8px">
+          <button id="btn-download-csv" class="btn btn-secondary btn-sm">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/>
+            </svg>
+            Export CSV
+          </button>
+        </div>
+      </div>
+
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-label">Total Spend (MTD)</div>
+          <div class="stat-value" id="stat-total">—</div>
+          <div id="stat-delta"></div>
+        </div>
+        <div class="stat-card positive">
+          <div class="stat-label">Potential Savings</div>
+          <div class="stat-value" id="stat-saving" style="color:var(--accent)">—</div>
+          <div class="stat-delta"><span id="stat-recs">0</span> open recommendations</div>
+        </div>
+        <div class="stat-card warning">
+          <div class="stat-label">Untagged Spend</div>
+          <div class="stat-value" id="stat-untagged" style="color:var(--warning)">—</div>
+          <div class="stat-delta" style="color:var(--text-muted)">affects cost allocation accuracy</div>
+        </div>
+      </div>
+
+      <div class="charts-grid">
+        <div class="card">
+          <div class="card-title">30-Day Cost Trend</div>
+          <div class="chart-container"><canvas id="trendChart"></canvas></div>
+        </div>
+        <div class="card">
+          <div class="card-title">By Cloud Provider</div>
+          <div class="provider-list" id="provider-breakdown"></div>
+        </div>
+      </div>
+
+      <div class="charts-grid">
+        <div class="card">
+          <div class="card-title">Top Services by Cost</div>
+          <div class="table-container">
+            <table class="data-table" id="top-services-table">
+              <thead><tr><th>Service</th><th>Provider</th><th>Spend</th><th>% Total</th></tr></thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-title">Cost Allocation by Team</div>
+          <div class="chart-container" id="allocation-chart-container"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══ COSTS PAGE ═════════════════════════════════════════════════════════ -->
+    <div id="page-costs" class="page">
+      <div class="page-header">
+        <div>
+          <div class="page-title">Cost Explorer</div>
+          <div class="page-subtitle">Detailed spend breakdown with filters</div>
+        </div>
+        <div id="costs-total" style="font-size:24px;font-weight:700"></div>
+      </div>
+
+      <div class="filters-bar">
+        <input type="date" id="costs-start" class="filter-input" value="">
+        <span style="color:var(--text-muted)">to</span>
+        <input type="date" id="costs-end" class="filter-input" value="">
+        <select id="costs-provider" class="filter-select">
+          <option value="">All providers</option>
+          <option value="aws">AWS</option>
+          <option value="azure">Azure</option>
+          <option value="gcp">GCP</option>
+        </select>
+      </div>
+
+      <div class="card" style="margin-bottom:20px">
+        <div class="card-title">Daily Trend</div>
+        <div class="chart-container"><canvas id="costsChart"></canvas></div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Line-Item Breakdown</div>
+        <div class="table-container">
+          <table class="data-table" id="costs-table">
+            <thead><tr><th>Date</th><th>Provider</th><th>Service</th><th>Region</th><th>Amount</th><th>Tags</th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══ FORECAST PAGE ══════════════════════════════════════════════════════ -->
+    <div id="page-forecast" class="page">
+      <div class="page-header">
+        <div>
+          <div class="page-title">Cost Forecast</div>
+          <div class="page-subtitle">Prophet ML model · 80% confidence intervals</div>
+        </div>
+      </div>
+
+      <div class="filters-bar">
+        <select id="forecast-horizon" class="filter-select">
+          <option value="7">Next 7 days</option>
+          <option value="30" selected>Next 30 days</option>
+          <option value="60">Next 60 days</option>
+          <option value="90">Next 90 days</option>
+        </select>
+        <select id="forecast-provider" class="filter-select">
+          <option value="">All providers</option>
+          <option value="aws">AWS</option>
+          <option value="azure">Azure</option>
+          <option value="gcp">GCP</option>
+        </select>
+      </div>
+
+      <div id="forecast-content">
+        <div class="forecast-info">
+          <div class="forecast-metric">
+            <div class="forecast-metric-label">Predicted Total</div>
+            <div class="forecast-metric-value" id="forecast-total">—</div>
+          </div>
+          <div class="forecast-metric">
+            <div class="forecast-metric-label">Burn Rate</div>
+            <div class="forecast-metric-value" id="forecast-burnrate">—</div>
+          </div>
+          <div class="forecast-metric">
+            <div class="forecast-metric-label">Model Confidence (R²)</div>
+            <div class="forecast-metric-value" id="forecast-confidence">—</div>
+          </div>
+          <div class="forecast-metric" style="background:rgba(239,68,68,0.08);border:1px solid rgba(239,68,68,0.2)">
+            <div class="forecast-metric-label" style="color:var(--danger)">Budget Exhaustion</div>
+            <div class="forecast-metric-value" id="forecast-exhausted" style="color:var(--danger)">—</div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">Forecast with Confidence Interval</div>
+          <div class="chart-container" style="height:320px"><canvas id="forecastChart"></canvas></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══ RECOMMENDATIONS PAGE ═══════════════════════════════════════════════ -->
+    <div id="page-recommendations" class="page">
+      <div class="page-header">
+        <div>
+          <div class="page-title">Savings Opportunities</div>
+          <div class="page-subtitle">
+            <span id="recs-count">0</span> open recommendations ·
+            <strong style="color:var(--accent)" id="recs-total-saving">$0</strong> potential monthly saving
+          </div>
+        </div>
+        <button id="btn-refresh-recs" class="btn btn-secondary btn-sm">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/>
+          </svg>
+          Refresh
+        </button>
+      </div>
+      <div class="rec-grid" id="recs-grid">
+        <div class="loading-overlay"><div class="spinner"></div>Loading...</div>
+      </div>
+    </div>
+
+    <!-- ══ BUDGETS PAGE ════════════════════════════════════════════════════════ -->
+    <div id="page-budgets" class="page">
+      <div class="page-header">
+        <div class="page-title">Budgets</div>
+      </div>
+      <div class="budget-list" id="budgets-list">
+        <div class="loading-overlay"><div class="spinner"></div>Loading...</div>
+      </div>
+    </div>
+
+    <!-- ══ ALERTS PAGE ════════════════════════════════════════════════════════ -->
+    <div id="page-alerts" class="page">
+      <div class="page-header">
+        <div class="page-title">Alerts</div>
+      </div>
+      <div class="alert-list" id="alerts-list">
+        <div class="loading-overlay"><div class="spinner"></div>Loading...</div>
+      </div>
+    </div>
+
+    <!-- ══ TAGGING PAGE ═══════════════════════════════════════════════════════ -->
+    <div id="page-tagging" class="page">
+      <div class="page-header">
+        <div>
+          <div class="page-title">Tag Compliance</div>
+          <div class="page-subtitle">Resource tagging health · Required: team, environment, cost-center</div>
+        </div>
+        <div style="text-align:right">
+          <div style="font-size:40px;font-weight:800;line-height:1" id="tagging-score">—</div>
+          <div style="color:var(--text-muted);font-size:12px">compliance score</div>
+        </div>
+      </div>
+
+      <div class="stats-grid" style="margin-bottom:24px">
+        <div class="stat-card">
+          <div class="stat-label">Untagged Spend</div>
+          <div class="stat-value" id="tagging-untagged-cost">—</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Total Resources Scanned</div>
+          <div class="stat-value" id="tagging-resources">—</div>
+        </div>
+      </div>
+
+      <div class="charts-grid">
+        <div class="card">
+          <div class="card-title">Top Non-Compliant Resources by Cost</div>
+          <div class="table-container">
+            <table class="data-table" id="tagging-table">
+              <thead><tr><th>Provider</th><th>Service</th><th>Region</th><th>Monthly Cost</th><th>Missing Tags</th></tr></thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-title">Compliance by Tag</div>
+          <div class="provider-list" id="tagging-by-tag"></div>
+        </div>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<!-- Scripts -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+<script src="/static/js/utils.js"></script>
+<script src="/static/js/api.js"></script>
+<script src="/static/js/app.js"></script>
+
+<script>
+// Auth gate — show login or app based on session state
+document.addEventListener('DOMContentLoaded', async () => {
+  if (!window.api.isAuthenticated) {
+    document.getElementById('login-page').style.display = 'flex';
+    document.getElementById('login-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const email = document.getElementById('login-email').value;
+      const password = document.getElementById('login-password').value;
+      const errorEl = document.getElementById('login-error');
+      try {
+        await api.login(email, password);
+        document.getElementById('login-page').style.display = 'none';
+        document.getElementById('app').style.display = 'grid';
+        init();
+      } catch (err) {
+        errorEl.textContent = err.message;
+        errorEl.style.display = 'block';
+      }
+    });
+  } else {
+    document.getElementById('app').style.display = 'grid';
+    // Set filter defaults
+    const start = document.getElementById('costs-start');
+    const end = document.getElementById('costs-end');
+    if (start) start.value = Utils.daysAgo(30);
+    if (end) end.value = Utils.today();
+  }
+});
+</script>
+</body>
+</html>

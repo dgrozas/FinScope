@@ -1,0 +1,95 @@
+version: "3.9"
+
+services:
+  # ── API ──────────────────────────────────────────────────────────────────────
+  api:
+    build: .
+    container_name: finscope-api
+    env_file: .env
+    ports:
+      - "8000:8000"
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    volumes:
+      - ./app:/app/app          # hot reload in dev
+      - ./frontend:/app/frontend
+    command: uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload
+    restart: unless-stopped
+    networks:
+      - finscope-net
+
+  # ── Celery Worker ─────────────────────────────────────────────────────────────
+  worker:
+    build: .
+    container_name: finscope-worker
+    env_file: .env
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    command: celery -A app.workers.celery_app worker --loglevel=info --concurrency=4
+    restart: unless-stopped
+    networks:
+      - finscope-net
+
+  # ── Celery Beat (scheduler) ───────────────────────────────────────────────────
+  beat:
+    build: .
+    container_name: finscope-beat
+    env_file: .env
+    depends_on:
+      - redis
+    command: celery -A app.workers.celery_app beat --loglevel=info
+    restart: unless-stopped
+    networks:
+      - finscope-net
+
+  # ── PostgreSQL ───────────────────────────────────────────────────────────────
+  db:
+    image: postgres:16-alpine
+    container_name: finscope-db
+    environment:
+      POSTGRES_USER: finscope
+      POSTGRES_PASSWORD: finscope
+      POSTGRES_DB: finscope
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U finscope -d finscope"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    restart: unless-stopped
+    networks:
+      - finscope-net
+
+  # ── Redis ─────────────────────────────────────────────────────────────────────
+  redis:
+    image: redis:7-alpine
+    container_name: finscope-redis
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    restart: unless-stopped
+    networks:
+      - finscope-net
+
+volumes:
+  postgres_data:
+  redis_data:
+
+networks:
+  finscope-net:
+    driver: bridge

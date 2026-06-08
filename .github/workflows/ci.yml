@@ -1,0 +1,68 @@
+name: FinScope CI
+
+on:
+  push:
+    branches: [main, develop]
+  pull_request:
+    branches: [main]
+
+jobs:
+  test:
+    name: Test & Lint
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: "pip"
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt aiosqlite
+
+      - name: Lint with ruff
+        run: |
+          pip install ruff
+          ruff check app/ tests/ --ignore E501
+
+      - name: Type check with mypy
+        run: |
+          pip install mypy
+          mypy app/ --ignore-missing-imports --no-strict-optional
+        continue-on-error: true  # Non-blocking for now
+
+      - name: Run unit tests
+        run: pytest tests/unit/ -v --tb=short
+
+      - name: Run integration tests
+        run: pytest tests/integration/ -v --tb=short
+        env:
+          USE_MOCK_DATA: "true"
+          DATABASE_URL: "sqlite+aiosqlite:///:memory:"
+          DATABASE_URL_SYNC: "sqlite:///:memory:"
+          SECRET_KEY: "test-secret-key-not-for-production"
+
+  docker:
+    name: Docker Build
+    runs-on: ubuntu-latest
+    needs: test
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build Docker image
+        run: docker build -t finscope:${{ github.sha }} .
+
+      - name: Verify image starts
+        run: |
+          docker run -d --name finscope-test \
+            -e DATABASE_URL="sqlite+aiosqlite:///./test.db" \
+            -e USE_MOCK_DATA=true \
+            -e SECRET_KEY=test-secret \
+            finscope:${{ github.sha }}
+          sleep 5
+          docker logs finscope-test
+          docker stop finscope-test
