@@ -5,11 +5,43 @@
 
 const API_BASE = '/api/v1';
 
+/**
+ * Lee y parsea una clave de localStorage de forma segura.
+ *
+ * localStorage solo guarda strings: si en algún momento se le pasa
+ * `undefined` (por ejemplo, JSON.stringify(undefined) devuelve el valor
+ * `undefined`, que al guardarse se convierte en el texto literal "undefined"),
+ * la próxima carga de la página intentaría hacer JSON.parse("undefined")
+ * y lanzaría una excepción que tira abajo toda la inicialización de la app.
+ *
+ * Esta función evita ese escenario: ante cualquier valor ausente o corrupto,
+ * devuelve `null` en lugar de propagar el error.
+ */
+function leerJSONSeguro(clave) {
+  const crudo = localStorage.getItem(clave);
+  if (!crudo || crudo === 'undefined') return null;
+  try {
+    return JSON.parse(crudo);
+  } catch {
+    console.warn(`Valor corrupto en localStorage["${clave}"], se ignora.`);
+    return null;
+  }
+}
+
+/** Guarda un valor en localStorage como JSON, sin escribir nunca "undefined". */
+function guardarJSONSeguro(clave, valor) {
+  if (valor === undefined || valor === null) {
+    localStorage.removeItem(clave);
+  } else {
+    localStorage.setItem(clave, JSON.stringify(valor));
+  }
+}
+
 class ApiClient {
   constructor() {
     this._token = localStorage.getItem('finscope_token');
-    this._org = JSON.parse(localStorage.getItem('finscope_org') || 'null');
-    this._user = JSON.parse(localStorage.getItem('finscope_user') || 'null');
+    this._org = leerJSONSeguro('finscope_org');
+    this._user = leerJSONSeguro('finscope_user');
   }
 
   get isAuthenticated() { return !!this._token; }
@@ -19,10 +51,10 @@ class ApiClient {
   setSession(token, user) {
     this._token = token;
     this._user = user;
-    this._org = user?.organization;
+    this._org = user?.organization ?? null;
     localStorage.setItem('finscope_token', token);
-    localStorage.setItem('finscope_user', JSON.stringify(user));
-    localStorage.setItem('finscope_org', JSON.stringify(user?.organization));
+    guardarJSONSeguro('finscope_user', user);
+    guardarJSONSeguro('finscope_org', this._org);
   }
 
   clearSession() {
