@@ -141,11 +141,7 @@ async function renderForecast() {
   const horizon = parseInt(document.getElementById('forecast-horizon')?.value || '30');
   const provider = document.getElementById('forecast-provider')?.value || null;
 
-  const container = document.getElementById('forecast-content');
-  Utils.loading(container);
-
   const forecast = await api.getForecast({ horizon_days: horizon, provider });
-  container.innerHTML = ''; // clear loading
 
   // Metrics
   document.getElementById('forecast-total').textContent = Utils.formatUSD(forecast.total_predicted_usd);

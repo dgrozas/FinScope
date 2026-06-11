@@ -111,6 +111,7 @@ class ApiClient {
   // ── Auth ────────────────────────────────────────────────────────────────────
   async login(email, password) {
     const data = await this.post('/auth/login', { email, password });
+    this._token = data.access_token; // set token before calling /auth/me
     const user = await this.get('/auth/me');
     this.setSession(data.access_token, user);
     return user;
